@@ -289,7 +289,7 @@ mod platform {
                 return Err("Win32 CreateCompatibleBitmap failed".to_string());
             }
 
-            let old = SelectObject(mem_dc, hbm as *mut c_void);
+            let old = SelectObject(mem_dc, hbm);
             let blt_ok = BitBlt(mem_dc, 0, 0, w, h, screen_dc, rect.x, rect.y, SRCCOPY | CAPTUREBLT);
 
             let mut bmi: BITMAPINFO = std::mem::zeroed();
@@ -316,7 +316,7 @@ mod platform {
             };
 
             SelectObject(mem_dc, old);
-            DeleteObject(hbm as *mut c_void);
+            DeleteObject(hbm);
             DeleteDC(mem_dc);
             ReleaseDC(std::ptr::null_mut(), screen_dc);
 

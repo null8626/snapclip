@@ -96,7 +96,7 @@ unsafe fn set_clipboard_bytes(format: u32, bytes: &[u8], label: &str) -> Result<
     std::ptr::copy_nonoverlapping(bytes.as_ptr(), ptr, bytes.len());
     GlobalUnlock(hmem);
 
-    let res = SetClipboardData(format, hmem as *mut c_void);
+    let res = SetClipboardData(format, hmem);
     if res.is_null() {
         let err = GetLastError();
         GlobalFree(hmem);

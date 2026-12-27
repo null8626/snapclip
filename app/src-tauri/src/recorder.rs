@@ -443,7 +443,7 @@ mod frame {
         wc.lpszClassName = class.as_ptr();
         wc.hbrBackground = CreateSolidBrush(0x0044_44EF);
         if RegisterClassW(&raw const wc) == 0 {
-            DeleteObject(wc.hbrBackground as *mut c_void);
+            DeleteObject(wc.hbrBackground);
         }
         let (w, h) = (area.width as i32 + 2 * LINE, area.height as i32 + 2 * LINE);
         let hwnd = CreateWindowExW(
@@ -468,7 +468,7 @@ mod frame {
         let outline = CreateRectRgn(0, 0, w, h);
         let hole = CreateRectRgn(LINE, LINE, w - LINE, h - LINE);
         CombineRgn(outline, outline, hole, RGN_DIFF);
-        DeleteObject(hole as *mut c_void);
+        DeleteObject(hole);
         SetWindowRgn(hwnd, outline, 0);
         ShowWindow(hwnd, SW_SHOWNOACTIVATE);
         let mut msg: MSG = std::mem::zeroed();
