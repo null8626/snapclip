@@ -236,11 +236,7 @@ mod win_impl {
                 if ev.is_null() {
                     return;
                 }
-                loop {
-                    let wait = WaitForSingleObject(ev, INFINITE);
-                    if wait != 0 {
-                        break;
-                    }
+                while WaitForSingleObject(ev, INFINITE) == 0 {
                     crate::main_window::show_soon(&app, true);
                 }
                 CloseHandle(ev);
