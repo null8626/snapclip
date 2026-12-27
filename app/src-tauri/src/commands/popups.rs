@@ -70,7 +70,7 @@ pub async fn open_capture_in_editor(
                 .find(|it| it.id == capture_id)
                 .ok_or_else(|| format!("Capture '{}' not found", capture_id))?;
             let valid = validate_child_file(Path::new(&dir), Path::new(&item.path))?;
-            let preview_data_url = if item.kind == CaptureKind::Mp4 {
+            let preview_data_url = if matches!(item.kind, CaptureKind::Mp4) {
                 video_poster(&valid)?
             } else {
                 let bytes = fs::read(&valid).map_err(|e| format!("Failed to read capture: {}", e))?;

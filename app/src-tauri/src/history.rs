@@ -238,7 +238,7 @@ pub fn resolve_history_file(captures_dir: &Path, id: &str) -> Result<(HistoryIte
         return Err("History item has the wrong file type".to_string());
     }
     let meta = fs::metadata(&valid).map_err(|e| format!("Cannot stat capture: {}", e))?;
-    if item.kind != CaptureKind::Mp4 && meta.len() > MAX_HISTORY_FILE_BYTES {
+    if !matches!(item.kind, CaptureKind::Mp4) && meta.len() > MAX_HISTORY_FILE_BYTES {
         return Err("Capture file is too large to open".to_string());
     }
     Ok((item, valid))

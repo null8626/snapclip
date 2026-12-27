@@ -105,7 +105,7 @@ pub fn parse_combo(combo: &str) -> Result<Shortcut, String> {
         Shortcut::from_str(&known_names).map_err(|_| format!("\"{}\" can't be used as a shortcut", combo))?;
 
     let held = shortcut.mods - Modifiers::SHIFT;
-    let too_simple = held.is_empty() || shortcut.mods == Modifiers::CONTROL;
+    let too_simple = held.is_empty() || matches!(shortcut.mods, Modifiers::CONTROL);
     if too_simple && !works_without_modifier(shortcut.key) {
         return Err(format!(
             "{} would get in the way of other programs. Use two of Ctrl, Shift, Alt and Win, like Ctrl+Shift+S",

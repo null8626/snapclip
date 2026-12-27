@@ -91,7 +91,7 @@ pub fn run() {
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, shortcut, event| {
-                    if event.state() != ShortcutState::Pressed {
+                    if !matches!(event.state(), ShortcutState::Pressed) {
                         return;
                     }
                     if let Some(tool) = hotkeys::tool_for(app, shortcut) {

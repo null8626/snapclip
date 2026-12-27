@@ -107,7 +107,7 @@ fn make_gif(
 ) -> Result<Option<CaptureResponse>, String> {
     let settings = current_settings(app)?;
     let (item, video) = resolve_history_file(Path::new(&settings.captures_dir), id)?;
-    if item.kind != CaptureKind::Mp4 {
+    if !matches!(item.kind, CaptureKind::Mp4) {
         return Err("Only videos can become GIFs".to_string());
     }
     let mut shown = String::new();

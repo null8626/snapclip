@@ -266,7 +266,7 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
                 let st = &*state_ptr;
                 BitBlt(st.back_dc, 0, 0, st.width, st.height, st.dim_dc, 0, 0, SRCCOPY);
 
-                if st.dragging && st.kind == OverlayKind::Region {
+                if st.dragging && matches!(st.kind, OverlayKind::Region) {
                     let sx = st.start_x.min(st.cur_x).clamp(0, st.width);
                     let sy = st.start_y.min(st.cur_y).clamp(0, st.height);
                     let ex = st.start_x.max(st.cur_x).clamp(0, st.width);
@@ -285,11 +285,11 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
                         draw_pill(st, px, py, pill_w, pill_h, &label);
                     }
                 }
-                if !st.hint.is_empty() && (!st.dragging || st.kind == OverlayKind::Color) {
+                if !st.hint.is_empty() && (!st.dragging || matches!(st.kind, OverlayKind::Color)) {
                     let w = pill_width(&st.hint);
                     draw_pill(st, st.hint_center_x - w / 2, st.hint_y, w, 28, &st.hint);
                 }
-                if st.kind == OverlayKind::Color {
+                if matches!(st.kind, OverlayKind::Color) {
                     draw_loupe(st);
                 }
 
@@ -316,7 +316,7 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
         WM_MOUSEMOVE => {
             if !state_ptr.is_null() {
                 let st = &mut *state_ptr;
-                if st.dragging || st.kind == OverlayKind::Color {
+                if st.dragging || matches!(st.kind, OverlayKind::Color) {
                     st.cur_x = get_x_lparam(lparam);
                     st.cur_y = get_y_lparam(lparam);
                     InvalidateRect(hwnd, std::ptr::null(), 0);
@@ -413,7 +413,7 @@ pub fn run_overlay(
                 create_dib_from_rgba(screen_dc, &frozen, false).inspect_err(|_| {
                     ReleaseDC(std::ptr::null_mut(), screen_dc);
                 })?;
-            let (dim_dc, dim_bm) = create_dib_from_rgba(screen_dc, &frozen, kind == OverlayKind::Region)
+            let (dim_dc, dim_bm) = create_dib_from_rgba(screen_dc, &frozen, matches!(kind, OverlayKind::Region))
                 .inspect_err(|_| {
                     DeleteDC(bright_dc);
                     DeleteObject(bright_bm as *mut c_void);

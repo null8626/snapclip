@@ -73,7 +73,7 @@ pub fn video_poster(path: &Path) -> Result<String, String> {
 
 pub fn load_history_capture(captures_dir: &Path, id: &str) -> Result<HistoryCapturePayload, String> {
     let (item, valid) = resolve_history_file(captures_dir, id)?;
-    if item.kind == CaptureKind::Mp4 {
+    if matches!(item.kind, CaptureKind::Mp4) {
         return Ok(HistoryCapturePayload {
             data_url: video_poster(&valid)?,
             id: item.id,
@@ -127,7 +127,7 @@ pub fn load_history_thumbnail(captures_dir: &Path, id: &str, max_px: Option<u32>
             }
         }
     }
-    let img = if item.kind == CaptureKind::Mp4 {
+    let img = if matches!(item.kind, CaptureKind::Mp4) {
         image::DynamicImage::from(crate::video::look_at(&valid)?.first_picture)
     } else {
         let bytes = fs::read(&valid).map_err(|e| format!("Failed to read capture: {}", e))?;

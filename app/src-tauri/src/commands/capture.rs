@@ -62,7 +62,7 @@ pub async fn start_scroll_capture(app: AppHandle) -> Result<Option<CaptureRespon
 }
 
 pub(crate) fn run_tool_blocking(app: &AppHandle, tool: Tool) {
-    if tool == Tool::Record {
+    if matches!(tool, Tool::Record) {
         return record_blocking(app, false);
     }
     let Some(session) = CaptureSession::begin(app, false) else {
