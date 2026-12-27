@@ -413,7 +413,6 @@ pub fn place_bar(area: &CaptureRect, bar: (i32, i32), screen: (i32, i32, i32, i3
 mod frame {
     use super::{is, Control};
     use crate::capture::{enable_dpi_awareness, CaptureRect};
-    use std::ffi::c_void;
     use std::sync::Arc;
     use windows_sys::Win32::Graphics::Gdi::{
         CombineRgn, CreateRectRgn, CreateSolidBrush, DeleteObject, SetWindowRgn, RGN_DIFF,
