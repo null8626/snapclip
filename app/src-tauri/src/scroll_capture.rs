@@ -125,7 +125,7 @@ fn strip_mismatch(
             detail += ((a[c] as f64 - mean[c]).abs() + (b[c] as f64 - mean[c]).abs()) / 2.0;
         }
     }
-    (detail / (n * 3.0) >= MIN_DETAIL).then(|| diff / detail)
+    (detail / (n * 3.0) >= MIN_DETAIL).then_some(diff / detail)
 }
 
 #[derive(Debug, PartialEq, Eq)]
