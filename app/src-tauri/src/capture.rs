@@ -119,7 +119,7 @@ mod platform {
             let list = &mut *(lparam as *mut Vec<MonitorInfo>);
             let mut info: MONITORINFO = std::mem::zeroed();
             info.cbSize = size_of::<MONITORINFO>() as u32;
-            if GetMonitorInfoW(hmon, &mut info) != 0 {
+            if GetMonitorInfoW(hmon, &raw mut info) != 0 {
                 let r = info.rcMonitor;
                 let idx = list.len();
                 list.push(MonitorInfo {
@@ -139,7 +139,7 @@ mod platform {
                 std::ptr::null_mut(),
                 std::ptr::null(),
                 Some(enum_proc),
-                (&mut monitors as *mut Vec<MonitorInfo>) as LPARAM,
+                &raw mut monitors as LPARAM,
             );
         }
         monitors
@@ -147,7 +147,7 @@ mod platform {
 
     unsafe fn is_our_own(hwnd: HWND) -> bool {
         let mut pid = 0u32;
-        GetWindowThreadProcessId(hwnd, &mut pid);
+        GetWindowThreadProcessId(hwnd, &raw mut pid);
         pid == GetCurrentProcessId()
     }
 
@@ -165,7 +165,7 @@ mod platform {
         let hr = DwmGetWindowAttribute(
             hwnd,
             DWMWA_CLOAKED as u32,
-            (&mut cloaked as *mut u32) as *mut c_void,
+            &raw mut cloaked as *mut c_void,
             size_of::<u32>() as u32,
         );
         hr == 0 && cloaked != 0
@@ -180,7 +180,7 @@ mod platform {
                 && IsIconic(hwnd) == 0
                 && !is_cloaked(hwnd)
                 && !is_desktop_or_taskbar(hwnd)
-                && GetWindowRect(hwnd, &mut r) != 0
+                && GetWindowRect(hwnd, &raw mut r) != 0
                 && r.right - r.left >= MIN_WINDOW_SIDE
                 && r.bottom - r.top >= MIN_WINDOW_SIDE
         }
@@ -207,7 +207,7 @@ mod platform {
             }
             let title = String::from_utf16_lossy(&buf[..copied as usize]);
             let mut r: RECT = std::mem::zeroed();
-            if GetWindowRect(hwnd, &mut r) != 0 {
+            if GetWindowRect(hwnd, &raw mut r) != 0 {
                 let list = &mut *(lparam as *mut Vec<WindowInfo>);
                 list.push(WindowInfo {
                     hwnd: hwnd as isize,
@@ -221,7 +221,7 @@ mod platform {
             1
         }
         unsafe {
-            EnumWindows(Some(enum_win), (&mut windows as *mut Vec<WindowInfo>) as LPARAM);
+            EnumWindows(Some(enum_win), &raw mut windows as LPARAM);
         }
         windows
     }
@@ -232,7 +232,7 @@ mod platform {
             let mon = MonitorFromPoint(POINT { x, y }, MONITOR_DEFAULTTONEAREST);
             let mut info: MONITORINFO = std::mem::zeroed();
             info.cbSize = size_of::<MONITORINFO>() as u32;
-            if GetMonitorInfoW(mon, &mut info) == 0 {
+            if GetMonitorInfoW(mon, &raw mut info) == 0 {
                 return None;
             }
             let r = info.rcMonitor;
@@ -260,7 +260,7 @@ mod platform {
     pub fn cursor_position() -> (i32, i32) {
         enable_dpi_awareness();
         let mut p = POINT { x: 0, y: 0 };
-        unsafe { GetCursorPos(&mut p) };
+        unsafe { GetCursorPos(&raw mut p) };
         (p.x, p.y)
     }
 
@@ -308,7 +308,7 @@ mod platform {
                     0,
                     rect.height,
                     bgra.as_mut_ptr() as *mut c_void,
-                    &mut bmi,
+                    &raw mut bmi,
                     DIB_RGB_COLORS,
                 )
             } else {
@@ -350,10 +350,10 @@ mod platform {
             let dwm_hr = DwmGetWindowAttribute(
                 hwnd,
                 DWMWA_EXTENDED_FRAME_BOUNDS as u32,
-                (&mut r as *mut RECT) as *mut c_void,
+                &raw mut r as *mut c_void,
                 size_of::<RECT>() as u32,
             );
-            if dwm_hr != 0 && GetWindowRect(hwnd, &mut r) == 0 {
+            if dwm_hr != 0 && GetWindowRect(hwnd, &raw mut r) == 0 {
                 return Err("Failed to read foreground window bounds".to_string());
             }
             let vx = GetSystemMetrics(SM_XVIRTUALSCREEN);

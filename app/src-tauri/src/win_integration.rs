@@ -202,7 +202,7 @@ mod win_impl {
         let (tx, rx) = std::sync::mpsc::channel::<Result<u32, String>>();
         let thread = std::thread::spawn(move || unsafe {
             let mut msg: MSG = std::mem::zeroed();
-            PeekMessageW(&mut msg, std::ptr::null_mut(), 0, 0, PM_NOREMOVE);
+            PeekMessageW(&raw mut msg, std::ptr::null_mut(), 0, 0, PM_NOREMOVE);
             let hook: HHOOK = SetWindowsHookExW(
                 WH_KEYBOARD_LL,
                 Some(ll_keyboard_proc),
@@ -216,9 +216,9 @@ mod win_impl {
             S_HELD.store(false, Ordering::SeqCst);
             let _ = tx.send(Ok(GetCurrentThreadId()));
 
-            while GetMessageW(&mut msg, std::ptr::null_mut(), 0, 0) > 0 {
-                TranslateMessage(&msg);
-                DispatchMessageW(&msg);
+            while GetMessageW(&raw mut msg, std::ptr::null_mut(), 0, 0) > 0 {
+                TranslateMessage(&raw const msg);
+                DispatchMessageW(&raw const msg);
             }
             let _ = UnhookWindowsHookEx(hook);
         });
@@ -263,7 +263,7 @@ mod win_impl {
         let value_name = to_wide("SnapClip");
         unsafe {
             let mut hkey: HKEY = std::ptr::null_mut();
-            let status = RegOpenKeyExW(HKEY_CURRENT_USER, subkey.as_ptr(), 0, KEY_SET_VALUE, &mut hkey);
+            let status = RegOpenKeyExW(HKEY_CURRENT_USER, subkey.as_ptr(), 0, KEY_SET_VALUE, &raw mut hkey);
             if status != 0 {
                 return Err(format!("Failed to open HKCU Run key (code {status})"));
             }

@@ -73,7 +73,7 @@ struct OverlayState {
 unsafe fn draw_pill(st: &OverlayState, x: i32, y: i32, w: i32, h: i32, text: &str) {
     let rect = RECT { left: x, top: y, right: x + w, bottom: y + h };
     let fill_brush = CreateSolidBrush(0x0015_1212);
-    FillRect(st.back_dc, &rect, fill_brush);
+    FillRect(st.back_dc, &raw const rect, fill_brush);
     DeleteObject(fill_brush as *mut c_void);
     draw_frame(st.back_dc, x, y, w, h, 0x002F_2828);
 
@@ -90,7 +90,7 @@ unsafe fn draw_pill(st: &OverlayState, x: i32, y: i32, w: i32, h: i32, text: &st
         st.back_dc,
         wide.as_ptr(),
         (wide.len().saturating_sub(1)) as i32,
-        &mut text_rect,
+        &raw mut text_rect,
         DT_CENTER | DT_VCENTER | DT_SINGLELINE,
     );
     if !old_font.is_null() {
@@ -137,7 +137,7 @@ unsafe fn draw_loupe(st: &OverlayState) {
 
     let back = CreateSolidBrush(0x0015_1212);
     let whole = RECT { left: x, top: y, right: x + width, bottom: y + SIZE };
-    FillRect(st.back_dc, &whole, back);
+    FillRect(st.back_dc, &raw const whole, back);
     DeleteObject(back as *mut c_void);
     for row in 0..CELLS {
         for col in 0..CELLS {
@@ -150,7 +150,7 @@ unsafe fn draw_loupe(st: &OverlayState) {
                 right: grid_x + (col + 1) * CELL,
                 bottom: y + (row + 1) * CELL,
             };
-            FillRect(st.back_dc, &cell, brush);
+            FillRect(st.back_dc, &raw const cell, brush);
             DeleteObject(brush as *mut c_void);
         }
     }
@@ -217,7 +217,7 @@ unsafe fn create_dib_from_rgba(
         bmiColors: [std::mem::zeroed()],
     };
     let mut bits: *mut c_void = std::ptr::null_mut();
-    let hbm = CreateDIBSection(dc, &bmi, DIB_RGB_COLORS, &mut bits, std::ptr::null_mut(), 0);
+    let hbm = CreateDIBSection(dc, &raw const bmi, DIB_RGB_COLORS, &raw mut bits, std::ptr::null_mut(), 0);
     if hbm.is_null() || bits.is_null() {
         DeleteDC(dc);
         return Err("CreateDIBSection failed".to_string());
@@ -261,7 +261,7 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
         WM_ERASEBKGND => 1,
         WM_PAINT => {
             let mut ps: PAINTSTRUCT = std::mem::zeroed();
-            let hdc = BeginPaint(hwnd, &mut ps);
+            let hdc = BeginPaint(hwnd, &raw mut ps);
             if !state_ptr.is_null() && !hdc.is_null() {
                 let st = &*state_ptr;
                 BitBlt(st.back_dc, 0, 0, st.width, st.height, st.dim_dc, 0, 0, SRCCOPY);
@@ -295,7 +295,7 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
 
                 BitBlt(hdc, 0, 0, st.width, st.height, st.back_dc, 0, 0, SRCCOPY);
             }
-            EndPaint(hwnd, &ps);
+            EndPaint(hwnd, &raw const ps);
             0
         }
         WM_LBUTTONDOWN => {
@@ -480,7 +480,7 @@ pub fn run_overlay(
                 lpszMenuName: std::ptr::null(),
                 lpszClassName: class_name.as_ptr(),
             };
-            if RegisterClassW(&wc) == 0 {
+            if RegisterClassW(&raw const wc) == 0 {
                 return Err("Win32 RegisterClassW failed for region overlay".to_string());
             }
 
@@ -503,7 +503,7 @@ pub fn run_overlay(
                 return Err("Win32 CreateWindowExW failed for region overlay".to_string());
             }
 
-            SetWindowLongPtrW(hwnd, GWLP_USERDATA, (&mut *state as *mut OverlayState) as isize);
+            SetWindowLongPtrW(hwnd, GWLP_USERDATA, &raw mut *state as isize);
             ShowWindow(hwnd, SW_SHOW);
             SetForegroundWindow(hwnd);
             SetFocus(hwnd);
@@ -511,9 +511,9 @@ pub fn run_overlay(
             SetTimer(hwnd, 1, 60, None);
 
             let mut msg: MSG = std::mem::zeroed();
-            while GetMessageW(&mut msg, std::ptr::null_mut(), 0, 0) > 0 {
-                TranslateMessage(&msg);
-                DispatchMessageW(&msg);
+            while GetMessageW(&raw mut msg, std::ptr::null_mut(), 0, 0) > 0 {
+                TranslateMessage(&raw const msg);
+                DispatchMessageW(&raw const msg);
             }
 
             UnregisterClassW(class_name.as_ptr(), hinstance);

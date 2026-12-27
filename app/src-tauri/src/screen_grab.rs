@@ -46,7 +46,7 @@ impl Dib {
             let screen = GetDC(std::ptr::null_mut());
             let dc = CreateCompatibleDC(screen);
             let mut bits: *mut c_void = std::ptr::null_mut();
-            let bitmap = CreateDIBSection(screen, &info, DIB_RGB_COLORS, &mut bits, std::ptr::null_mut(), 0);
+            let bitmap = CreateDIBSection(screen, &raw const info, DIB_RGB_COLORS, &raw mut bits, std::ptr::null_mut(), 0);
             ReleaseDC(std::ptr::null_mut(), screen);
             if dc.is_null() || bitmap.is_null() || bits.is_null() {
                 DeleteDC(dc);
@@ -115,9 +115,9 @@ impl LiveScreen {
             D3D11_CREATE_DEVICE_BGRA_SUPPORT,
             None,
             D3D11_SDK_VERSION,
-            Some(&mut device),
+            Some(&raw mut device),
             None,
-            Some(&mut context),
+            Some(&raw mut context),
         )?;
         let none = windows::core::Error::empty;
         let (device, context) = (device.ok_or_else(none)?, context.ok_or_else(none)?);
@@ -137,7 +137,7 @@ impl LiveScreen {
                 MiscFlags: 0,
             },
             None,
-            Some(&mut readable),
+            Some(&raw mut readable),
         )?;
         Ok(Self {
             copy,
@@ -157,7 +157,7 @@ impl LiveScreen {
     fn update(&mut self, to: &mut [u8], wait_ms: u32) -> windows::core::Result<bool> {
         unsafe {
             let (mut info, mut got) = (DXGI_OUTDUPL_FRAME_INFO::default(), None);
-            match self.copy.AcquireNextFrame(wait_ms, &mut info, &mut got) {
+            match self.copy.AcquireNextFrame(wait_ms, &raw mut info, &raw mut got) {
                 Err(e) if e.code() == DXGI_ERROR_WAIT_TIMEOUT => return Ok(false),
                 other => other?,
             }
@@ -171,7 +171,7 @@ impl LiveScreen {
                         0,
                         &from,
                         0,
-                        Some(&self.area),
+                        Some(&raw const self.area),
                     );
                     true
                 }),
@@ -183,7 +183,7 @@ impl LiveScreen {
             }
             released?;
             let mut map = D3D11_MAPPED_SUBRESOURCE::default();
-            self.context.Map(&self.readable, 0, D3D11_MAP_READ, 0, Some(&mut map))?;
+            self.context.Map(&self.readable, 0, D3D11_MAP_READ, 0, Some(&raw mut map))?;
             let row = (self.area.right - self.area.left) as usize * 4;
             for (y, line) in to.chunks_exact_mut(row).enumerate() {
                 let from = (map.pData as *const u8).add(y * map.RowPitch as usize);
@@ -275,11 +275,11 @@ impl Grabber {
     unsafe fn draw_pointer(&self) {
         let mut cursor: CURSORINFO = std::mem::zeroed();
         cursor.cbSize = size_of::<CURSORINFO>() as u32;
-        if GetCursorInfo(&mut cursor) == 0 || cursor.flags & CURSOR_SHOWING == 0 {
+        if GetCursorInfo(&raw mut cursor) == 0 || cursor.flags & CURSOR_SHOWING == 0 {
             return;
         }
         let mut icon: ICONINFO = std::mem::zeroed();
-        if GetIconInfo(cursor.hCursor, &mut icon) == 0 {
+        if GetIconInfo(cursor.hCursor, &raw mut icon) == 0 {
             return;
         }
         DeleteObject(icon.hbmMask as *mut c_void);
@@ -302,7 +302,7 @@ fn pointer() -> Option<(i32, i32, isize)> {
     unsafe {
         let mut c: CURSORINFO = std::mem::zeroed();
         c.cbSize = size_of::<CURSORINFO>() as u32;
-        (GetCursorInfo(&mut c) != 0 && c.flags & CURSOR_SHOWING != 0).then_some((
+        (GetCursorInfo(&raw mut c) != 0 && c.flags & CURSOR_SHOWING != 0).then_some((
             c.ptScreenPos.x,
             c.ptScreenPos.y,
             c.hCursor as isize,

@@ -308,7 +308,7 @@ pub fn send_scroll_wheel_at(center_x: i32, center_y: i32, wheel_notches: i32) ->
                 },
             },
         };
-        let sent = SendInput(1, &input, size_of::<INPUT>() as i32);
+        let sent = SendInput(1, &raw const input, size_of::<INPUT>() as i32);
         if sent == 0 {
             return Err("Win32 SendInput(MOUSEEVENTF_WHEEL) returned 0".to_string());
         }

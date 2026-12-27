@@ -75,7 +75,7 @@ unsafe fn listen(
     if flow == eRender {
         flags |= AUDCLNT_STREAMFLAGS_LOOPBACK;
     }
-    client.Initialize(AUDCLNT_SHAREMODE_SHARED, flags, TICKS_PER_SECOND / 2, 0, &format, None)?;
+    client.Initialize(AUDCLNT_SHAREMODE_SHARED, flags, TICKS_PER_SECOND / 2, 0, &raw const format, None)?;
     let capture = client.GetService()?;
     client.Start()?;
     Ok((client, capture))
@@ -131,7 +131,7 @@ impl Source {
                     }
                 }
                 let (mut data, mut count, mut flags, mut clock) = (std::ptr::null_mut(), 0, 0, 0);
-                if capture.GetBuffer(&mut data, &mut count, &mut flags, None, Some(&mut clock)).is_err() {
+                if capture.GetBuffer(&raw mut data, &raw mut count, &raw mut flags, None, Some(&raw mut clock)).is_err() {
                     lost = true;
                     break;
                 }

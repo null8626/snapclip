@@ -60,7 +60,7 @@ const fn pair(high: u32, low: u32) -> u64 {
 
 unsafe fn attributes(values: &[(GUID, u32)]) -> windows::core::Result<IMFAttributes> {
     let mut made = None;
-    MFCreateAttributes(&mut made, values.len() as u32)?;
+    MFCreateAttributes(&raw mut made, values.len() as u32)?;
     let made = made.ok_or_else(windows::core::Error::empty)?;
     for (key, value) in values {
         made.SetUINT32(key, *value)?;
@@ -99,7 +99,7 @@ unsafe fn sound_type(kind: &GUID) -> windows::core::Result<IMFMediaType> {
 unsafe fn sample_of(data: &[u8], at: i64, lasts: i64) -> windows::core::Result<IMFSample> {
     let buffer = MFCreateMemoryBuffer(data.len() as u32)?;
     let mut to = std::ptr::null_mut();
-    buffer.Lock(&mut to, None, None)?;
+    buffer.Lock(&raw mut to, None, None)?;
     std::ptr::copy_nonoverlapping(data.as_ptr(), to, data.len());
     buffer.Unlock()?;
     buffer.SetCurrentLength(data.len() as u32)?;
@@ -250,7 +250,7 @@ impl VideoReader {
 
     pub fn jump_to(&mut self, ms: u64) -> Result<(), String> {
         let to = PROPVARIANT::from(ms as i64 * 10_000);
-        unsafe { self.reader.SetCurrentPosition(&GUID::zeroed(), &to) }
+        unsafe { self.reader.SetCurrentPosition(&GUID::zeroed(), &raw const to) }
             .map_err(failed("Could not find that part of the video"))
     }
 
@@ -260,7 +260,7 @@ impl VideoReader {
             let (mut flags, mut at, mut sample) = (0u32, 0i64, None);
             unsafe {
                 self.reader
-                    .ReadSample(PICTURES, 0, None, Some(&mut flags), Some(&mut at), Some(&mut sample))
+                    .ReadSample(PICTURES, 0, None, Some(&raw mut flags), Some(&raw mut at), Some(&raw mut sample))
                     .map_err(&bad)?;
                 if flags & MF_SOURCE_READERF_CURRENTMEDIATYPECHANGED.0 as u32 != 0 {
                     self.layout = read_layout(&self.reader).map_err(&bad)?;
@@ -277,7 +277,7 @@ impl VideoReader {
                 }
                 let buffer = sample.ConvertToContiguousBuffer().map_err(&bad)?;
                 let (mut data, mut len) = (std::ptr::null_mut(), 0u32);
-                buffer.Lock(&mut data, None, Some(&mut len)).map_err(&bad)?;
+                buffer.Lock(&raw mut data, None, Some(&raw mut len)).map_err(&bad)?;
                 let bytes = std::slice::from_raw_parts(data, len as usize);
                 let rgb = nv12_to_rgb(bytes, self.layout);
                 let _ = buffer.Unlock();
@@ -296,7 +296,7 @@ unsafe fn read_layout(reader: &IMFSourceReader) -> windows::core::Result<Layout>
     let stride = t.GetUINT32(&MF_MT_DEFAULT_STRIDE).unwrap_or(coded_w as u32) as usize;
     let mut area = MFVideoArea::default();
     let bytes = std::slice::from_raw_parts_mut(
-        &mut area as *mut MFVideoArea as *mut u8,
+        &raw mut area as *mut u8,
         std::mem::size_of::<MFVideoArea>(),
     );
     let known = t.GetBlob(&MF_MT_MINIMUM_DISPLAY_APERTURE, bytes, None).is_ok();

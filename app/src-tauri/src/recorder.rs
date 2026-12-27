@@ -19,8 +19,8 @@ fn now() -> i64 {
     use windows::Win32::System::Performance::{QueryPerformanceCounter, QueryPerformanceFrequency};
     let (mut count, mut per_second) = (0, 0);
     unsafe {
-        let _ = QueryPerformanceCounter(&mut count);
-        let _ = QueryPerformanceFrequency(&mut per_second);
+        let _ = QueryPerformanceCounter(&raw mut count);
+        let _ = QueryPerformanceFrequency(&raw mut per_second);
     }
     (count as i128 * TICKS_PER_SECOND as i128 / per_second.max(1) as i128) as i64
 }
@@ -388,7 +388,7 @@ fn free_space(file: &Path) -> Option<u64> {
     let ok = unsafe {
         windows_sys::Win32::Storage::FileSystem::GetDiskFreeSpaceExW(
             folder.as_ptr(),
-            &mut free,
+            &raw mut free,
             std::ptr::null_mut(),
             std::ptr::null_mut(),
         )
@@ -442,7 +442,7 @@ mod frame {
         wc.lpfnWndProc = Some(DefWindowProcW);
         wc.lpszClassName = class.as_ptr();
         wc.hbrBackground = CreateSolidBrush(0x0044_44EF);
-        if RegisterClassW(&wc) == 0 {
+        if RegisterClassW(&raw const wc) == 0 {
             DeleteObject(wc.hbrBackground as *mut c_void);
         }
         let (w, h) = (area.width as i32 + 2 * LINE, area.height as i32 + 2 * LINE);
@@ -473,8 +473,8 @@ mod frame {
         ShowWindow(hwnd, SW_SHOWNOACTIVATE);
         let mut msg: MSG = std::mem::zeroed();
         while !is(&control.closed) && !is(&control.saving) {
-            while PeekMessageW(&mut msg, std::ptr::null_mut(), 0, 0, PM_REMOVE) != 0 {
-                DispatchMessageW(&msg);
+            while PeekMessageW(&raw mut msg, std::ptr::null_mut(), 0, 0, PM_REMOVE) != 0 {
+                DispatchMessageW(&raw const msg);
             }
             std::thread::sleep(std::time::Duration::from_millis(30));
         }

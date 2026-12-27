@@ -251,7 +251,7 @@ mod tests {
         };
         unsafe extern "system" fn find(hwnd: windows_sys::Win32::Foundation::HWND, out: isize) -> i32 {
             let mut pid = 0;
-            GetWindowThreadProcessId(hwnd, &mut pid);
+            GetWindowThreadProcessId(hwnd, &raw mut pid);
             let mut buf = [0u16; 64];
             let n = GetClassNameW(hwnd, buf.as_mut_ptr(), 64) as usize;
             if pid == std::process::id()
@@ -268,7 +268,7 @@ mod tests {
                 let mut hwnd = 0isize;
                 for _ in 0..100 {
                     std::thread::sleep(std::time::Duration::from_millis(30));
-                    unsafe { EnumWindows(Some(find), &mut hwnd as *mut isize as isize) };
+                    unsafe { EnumWindows(Some(find), &raw mut hwnd as isize) };
                     if hwnd != 0 {
                         break;
                     }

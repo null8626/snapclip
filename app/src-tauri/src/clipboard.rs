@@ -176,7 +176,7 @@ pub fn copy_file_to_clipboard(path: &Path) -> Result<(), String> {
         let mut df: DROPFILES = std::mem::zeroed();
         df.pFiles = header_size as u32;
         df.fWide = 1;
-        std::ptr::copy_nonoverlapping((&df as *const DROPFILES) as *const u8, buf.as_mut_ptr(), header_size);
+        std::ptr::copy_nonoverlapping(&raw const df as *const u8, buf.as_mut_ptr(), header_size);
         std::ptr::copy_nonoverlapping(
             wide.as_ptr() as *const u8,
             buf.as_mut_ptr().add(header_size),
