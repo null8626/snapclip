@@ -195,7 +195,7 @@ impl VideoWriter {
     pub fn sound(&mut self, samples: &[i16], first: u64) -> Result<(), String> {
         let ticks = |n: u64| (n as i64) * TICKS_PER_SECOND / SAMPLE_RATE as i64;
         let count = samples.len() as u64 / 2;
-        let bytes: Vec<u8> = samples.iter().flat_map(|s| s.to_le_bytes()).collect();
+        let bytes = samples.iter().flat_map(|s| s.to_le_bytes()).collect::<Vec<_>>();
         let at = ticks(first);
         unsafe {
             self.writer.WriteSample(
@@ -339,9 +339,9 @@ mod tests {
             bgra_to_nv12(&bgra, w as usize, h as usize, &mut nv12);
             v.picture(&nv12, n * TICKS_PER_SECOND / fps as i64).unwrap();
         }
-        let sound: Vec<i16> = (0..SAMPLE_RATE as i64 * frames / fps as i64)
+        let sound = (0..SAMPLE_RATE as i64 * frames / fps as i64)
             .flat_map(|i| [((i as f64 * 0.0576).sin() * 9000.0) as i16; 2])
-            .collect();
+            .collect::<Vec<_>>();
         for (i, part) in sound.chunks(960 * 2).enumerate() {
             v.sound(part, i as u64 * 960).unwrap();
         }

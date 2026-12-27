@@ -108,9 +108,9 @@ impl Clip {
         }
         self.end_ms = self.end_ms.max(t_ms);
         let (across, down) = self.tiles();
-        let changed: Vec<usize> = (0..across * down)
+        let changed = (0..across * down)
             .filter(|&t| self.last.is_empty() || self.tile_rows(t).any(|r| self.last[r.clone()] != rgb[r]))
-            .collect();
+            .collect::<Vec<_>>();
         if changed.is_empty() {
             return Ok(());
         }
@@ -372,11 +372,11 @@ fn make_palette(chunk: &[Redraw]) -> Vec<[u8; 3]> {
     let enough = samples.len() / 400;
     let mut palette: Vec<[u8; 3]> =
         common.iter().take(128).take_while(|(count, _)| *count > enough).map(|(_, c)| *c).collect();
-    let rest: Vec<u8> = common[palette.len()..]
+    let rest = common[palette.len()..]
         .iter()
         .flat_map(|(count, [r, g, b])| std::iter::repeat_n([*r, *g, *b, 255], (*count).min(64)))
         .flatten()
-        .collect();
+        .collect::<Vec<_>>();
     let left = TRANSPARENT as usize - palette.len();
     let averaged = color_quant::NeuQuant::new(3, left, &rest).color_map_rgb();
     palette.extend(averaged.chunks_exact(3).map(|c| [c[0], c[1], c[2]]));
@@ -391,7 +391,7 @@ fn draw(redraw: Redraw, palette: &[[u8; 3]], lookup: &mut [u8]) -> Frame<'static
         };
         (0..palette.len()).min_by_key(|&i| distance(&palette[i])).unwrap_or(0) as u8
     };
-    let buffer: Vec<u8> = redraw
+    let buffer = redraw
         .pixels
         .iter()
         .map(|pixel| {
@@ -404,7 +404,7 @@ fn draw(redraw: Redraw, palette: &[[u8; 3]], lookup: &mut [u8]) -> Frame<'static
             }
             *slot
         })
-        .collect();
+        .collect::<Vec<_>>();
     let mut colors = palette.concat();
     colors.resize(256 * 3, 0);
     Frame {
@@ -479,10 +479,10 @@ mod tests {
         assert_eq!(frames.len(), 5);
         for (i, (_, picture)) in frames.iter().enumerate() {
             let want = desktop(200, 120, 10 + i as u32 * 25);
-            let got: Vec<u8> = picture.pixels().flat_map(|p| [p[0], p[1], p[2]]).collect();
+            let got = picture.pixels().flat_map(|p| [p[0], p[1], p[2]]).collect::<Vec<_>>();
             assert!(got == want, "picture {i}");
         }
-        let shown: Vec<u32> = frames.iter().map(|f| f.0).collect();
+        let shown = frames.iter().map(|f| f.0).collect::<Vec<_>>();
         assert_eq!(shown, [70, 60, 70, 700, 600]);
     }
 

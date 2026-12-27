@@ -383,7 +383,7 @@ fn listen(c: &Control, send: &mpsc::Sender<ToWrite>) {
 
 fn free_space(file: &Path) -> Option<u64> {
     use std::os::windows::ffi::OsStrExt;
-    let folder: Vec<u16> = file.parent()?.as_os_str().encode_wide().chain([0]).collect();
+    let folder = file.parent()?.as_os_str().encode_wide().chain([0]).collect::<Vec<_>>();
     let mut free = 0u64;
     let ok = unsafe {
         windows_sys::Win32::Storage::FileSystem::GetDiskFreeSpaceExW(
@@ -436,7 +436,7 @@ mod frame {
     }
 
     unsafe fn run(area: CaptureRect, control: &Control) {
-        let class: Vec<u16> = "SnapClipRecordingFrame\0".encode_utf16().collect();
+        let class = "SnapClipRecordingFrame\0".encode_utf16().collect::<Vec<_>>();
         let mut wc: WNDCLASSW = std::mem::zeroed();
         wc.hInstance = GetModuleHandleW(std::ptr::null());
         wc.lpfnWndProc = Some(DefWindowProcW);

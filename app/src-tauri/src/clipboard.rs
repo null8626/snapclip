@@ -167,8 +167,8 @@ pub fn copy_file_to_clipboard(path: &Path) -> Result<(), String> {
     use windows_sys::Win32::UI::Shell::DROPFILES;
 
     const CF_HDROP: u32 = 15;
-    let wide: Vec<u16> =
-        path.as_os_str().encode_wide().chain(std::iter::once(0)).chain(std::iter::once(0)).collect();
+    let wide =
+        path.as_os_str().encode_wide().chain(std::iter::once(0)).chain(std::iter::once(0)).collect::<Vec<_>>();
     let header_size = size_of::<DROPFILES>();
     let mut buf = vec![0u8; header_size + wide.len() * 2];
 
@@ -220,7 +220,7 @@ pub fn copy_text_to_clipboard(text: &str) -> Result<(), String> {
     use windows_sys::Win32::System::DataExchange::{CloseClipboard, EmptyClipboard};
 
     const CF_UNICODETEXT: u32 = 13;
-    let wide: Vec<u16> = text.encode_utf16().chain(std::iter::once(0)).collect();
+    let wide = text.encode_utf16().chain(std::iter::once(0)).collect::<Vec<_>>();
     let mut bytes = Vec::with_capacity(wide.len() * 2);
     for u in wide {
         bytes.extend_from_slice(&u.to_le_bytes());

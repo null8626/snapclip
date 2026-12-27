@@ -90,12 +90,12 @@ mod tests {
     #[test]
     fn every_pixel_lands_in_its_place() {
         let (w, h) = (1200usize, 802usize);
-        let bgra: Vec<u8> = (0..w * h)
+        let bgra = (0..w * h)
             .flat_map(|i| {
                 let v = ((i % w) / 8 + (i / w) / 4) as u8;
                 [v, v, v, 255]
             })
-            .collect();
+            .collect::<Vec<_>>();
         let mut nv12 = Vec::new();
         bgra_to_nv12(&bgra, w, h, &mut nv12);
         let rgb = nv12_to_rgb(&nv12, Layout { stride: w, rows: h, width: w, height: h }).unwrap();
