@@ -102,14 +102,13 @@ pub fn parse_combo(combo: &str) -> Result<Shortcut, String> {
         .collect::<Vec<_>>()
         .join("+");
     let shortcut =
-        Shortcut::from_str(&known_names).map_err(|_| format!("\"{}\" can't be used as a shortcut", combo))?;
+        Shortcut::from_str(&known_names).map_err(|_| format!("\"{combo}\" can't be used as a shortcut"))?;
 
     let held = shortcut.mods - Modifiers::SHIFT;
     let too_simple = held.is_empty() || matches!(shortcut.mods, Modifiers::CONTROL);
     if too_simple && !works_without_modifier(shortcut.key) {
         return Err(format!(
-            "{} would get in the way of other programs. Use two of Ctrl, Shift, Alt and Win, like Ctrl+Shift+S",
-            combo
+            "{combo} would get in the way of other programs. Use two of Ctrl, Shift, Alt and Win, like Ctrl+Shift+S",
         ));
     }
     Ok(shortcut)
@@ -183,7 +182,7 @@ mod tests {
             "Shift+PrintScreen",
             "F9",
         ] {
-            assert!(parse_combo(combo).is_ok(), "{}", combo);
+            assert!(parse_combo(combo).is_ok(), "{combo}");
         }
         for key in [
             "Enter",
@@ -220,7 +219,7 @@ mod tests {
             "Z",
             "F24",
         ] {
-            assert!(parse_combo(&format!("Ctrl+Alt+{}", key)).is_ok(), "{}", key);
+            assert!(parse_combo(&format!("Ctrl+Alt+{key}")).is_ok(), "{key}");
         }
         let s = parse_combo("Win+Shift+X").unwrap();
         assert!(s.matches(Modifiers::SUPER | Modifiers::SHIFT, Code::KeyX));
@@ -229,7 +228,7 @@ mod tests {
     #[test]
     fn shortcuts_that_would_break_other_programs_are_refused() {
         for combo in ["S", "Shift+S", "Ctrl+C", "Ctrl+V", "", "Ctrl+Shift", "Ctrl+Shift+Nope"] {
-            assert!(parse_combo(combo).is_err(), "{}", combo);
+            assert!(parse_combo(combo).is_err(), "{combo}");
         }
     }
 

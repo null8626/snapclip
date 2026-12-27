@@ -414,8 +414,8 @@ mod tests {
         let page = make_text_page(500, 4000);
         for (view_h, notch_px) in [(700, 100), (300, 100), (900, 53), (240, 100), (640, 120)] {
             let (img, end) = run_on_page(&page, view_h, notch_px, usize::MAX);
-            assert_eq!(img.as_raw().len(), page.as_raw().len(), "{} {}", view_h, notch_px);
-            assert!(img == page, "{} {}", view_h, notch_px);
+            assert_eq!(img.as_raw().len(), page.as_raw().len(), "{view_h} {notch_px}");
+            assert!(img == page, "{view_h} {notch_px}");
             assert_eq!(end, ScrollEnd::Bottom);
         }
     }

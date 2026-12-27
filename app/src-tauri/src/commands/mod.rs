@@ -10,5 +10,5 @@ pub mod windows;
 async fn in_background<T: Send + 'static>(
     work: impl FnOnce() -> Result<T, String> + Send + 'static,
 ) -> Result<T, String> {
-    tauri::async_runtime::spawn_blocking(work).await.map_err(|e| format!("Something went wrong: {}", e))?
+    tauri::async_runtime::spawn_blocking(work).await.map_err(|e| format!("Something went wrong: {e}"))?
 }

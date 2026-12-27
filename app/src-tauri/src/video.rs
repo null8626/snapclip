@@ -10,7 +10,7 @@ pub const SAMPLE_RATE: u32 = 48_000;
 pub const TICKS_PER_SECOND: i64 = 10_000_000;
 
 fn failed(what: &'static str) -> impl Fn(windows::core::Error) -> String {
-    move |e| format!("{} ({})", what, e.message().trim())
+    move |e| format!("{what} ({})", e.message().trim())
 }
 
 pub struct ComThread(bool);

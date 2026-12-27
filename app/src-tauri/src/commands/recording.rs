@@ -63,7 +63,7 @@ fn record(app: &AppHandle, session: CaptureSession) -> Result<(), String> {
         let (app, rect) = (app.clone(), rect.clone());
         window_thread::run(move || {
             if let Err(e) = toast::show_record_bar(&app, &rect) {
-                eprintln!("[snapclip] {}", e);
+                eprintln!("[snapclip] {e}");
                 recorder::bar_action("discard");
             }
         });
@@ -100,7 +100,7 @@ fn record(app: &AppHandle, session: CaptureSession) -> Result<(), String> {
     drop(recording);
     show_file_result(app, &settings, item, video_poster)?;
     if let Some(why) = done.ended_because {
-        show_notice(app, "The recording ended", Some(format!("{}. Your video is saved", why)));
+        show_notice(app, "The recording ended", Some(format!("{why}. Your video is saved")));
     }
     Ok(())
 }

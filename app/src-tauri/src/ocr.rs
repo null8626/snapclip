@@ -54,8 +54,8 @@ pub fn run_windows_ocr_on_png(png_bytes: &[u8]) -> Result<String, String> {
 
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     let seq = OCR_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
-    let tmp_path = std::env::temp_dir().join(format!("snapclip-ocr-{}-{}.png", std::process::id(), seq));
-    fs::write(&tmp_path, png_bytes).map_err(|e| format!("Failed to write temporary OCR image: {}", e))?;
+    let tmp_path = std::env::temp_dir().join(format!("snapclip-ocr-{}-{seq}.png", std::process::id()));
+    fs::write(&tmp_path, png_bytes).map_err(|e| format!("Failed to write temporary OCR image: {e}"))?;
     let _guard = TempFileGuard(tmp_path.clone());
 
     let ps_script = r#"
@@ -90,14 +90,14 @@ Write-Output $result.Text
         .env("SNAPCLIP_OCR_PATH", &tmp_path)
         .creation_flags(CREATE_NO_WINDOW)
         .output()
-        .map_err(|e| format!("Failed to invoke Windows OCR engine: {}", e))?;
+        .map_err(|e| format!("Failed to invoke Windows OCR engine: {e}"))?;
 
     if !output.status.success() {
         let err = String::from_utf8_lossy(&output.stderr).trim().to_string();
         return Err(if err.is_empty() {
             "Windows OCR failed".to_string()
         } else {
-            format!("Windows OCR failed: {}", err)
+            format!("Windows OCR failed: {err}")
         });
     }
 

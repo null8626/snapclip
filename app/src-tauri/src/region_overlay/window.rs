@@ -278,7 +278,7 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
                         BitBlt(st.back_dc, sx, sy, sw, sh, st.bright_dc, sx, sy, SRCCOPY);
 
                         draw_frame(st.back_dc, sx, sy, sw, sh, 0x00F0_E8E2);
-                        let label = format!("{} \u{00D7} {}", sw, sh);
+                        let label = format!("{sw} \u{00D7} {sh}");
                         let pill_w = pill_width(&label).max(76);
                         let pill_h = 24;
                         let (px, py) = compute_pill_position(sx, sy, pill_w, pill_h, st.width, st.height);
@@ -467,7 +467,7 @@ pub fn run_overlay(
 
             let hinstance = GetModuleHandleW(std::ptr::null());
             let class_id = CLASS_COUNTER.fetch_add(1, Ordering::SeqCst);
-            let class_name = to_wide(&format!("SnapClipRegionOverlay_{}", class_id));
+            let class_name = to_wide(&format!("SnapClipRegionOverlay_{class_id}"));
             let wc = WNDCLASSW {
                 style: CS_HREDRAW | CS_VREDRAW,
                 lpfnWndProc: Some(wnd_proc),

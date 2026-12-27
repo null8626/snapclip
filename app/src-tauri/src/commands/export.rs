@@ -43,7 +43,7 @@ pub async fn export_annotated_png(
 
 fn export_png(settings: &AppSettings, req: ExportPngRequest) -> Result<ExportPngResponse, String> {
     let stripped = req.png_base64.strip_prefix("data:image/png;base64,").unwrap_or(&req.png_base64);
-    let raw_png = B64.decode(stripped).map_err(|e| format!("Invalid base64 PNG: {}", e))?;
+    let raw_png = B64.decode(stripped).map_err(|e| format!("Invalid base64 PNG: {e}"))?;
     let mut rgba = decode_png_to_rgba(&raw_png)?;
 
     if !req.redactions.is_empty() {
@@ -118,13 +118,13 @@ fn make_gif(
         }
         GIF_EXPORT.load(Ordering::SeqCst) == number
     };
-    let reading = |p| tell(format!("Reading the video {}%", p));
+    let reading = |p| tell(format!("Reading the video {p}%"));
     let Some(clip) = clip_from_video(&video, part, settings.default_gif_fps, reading)? else {
         return Ok(None);
     };
     let max_bytes = if settings.discord_gif_target { DISCORD_MAX_BYTES } else { LARGEST_GIF_BYTES };
     let making = |attempt, p| {
-        tell(format!("{} {}%", if attempt > 1 { "Making it smaller" } else { "Making the GIF" }, p))
+        tell(format!("{} {p}%", if attempt > 1 { "Making it smaller" } else { "Making the GIF" }))
     };
     let Some(gif) = encode_clip(&clip, max_bytes, making)? else {
         return Ok(None);

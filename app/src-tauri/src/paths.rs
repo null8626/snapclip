@@ -4,7 +4,7 @@ use std::path::{Component, Path, PathBuf};
 pub fn strip_win_extended_prefix(p: &Path) -> PathBuf {
     let s = p.to_string_lossy();
     if let Some(rest) = s.strip_prefix(r"\\?\UNC\") {
-        return PathBuf::from(format!(r"\\{}", rest));
+        return PathBuf::from(format!(r"\\{rest}"));
     }
     if let Some(rest) = s.strip_prefix(r"\\?\") {
         return PathBuf::from(rest);
@@ -14,7 +14,7 @@ pub fn strip_win_extended_prefix(p: &Path) -> PathBuf {
 
 pub fn canonicalize_clean(path: &Path) -> Result<PathBuf, String> {
     let canon =
-        fs::canonicalize(path).map_err(|e| format!("Failed to canonicalize '{}': {}", path.display(), e))?;
+        fs::canonicalize(path).map_err(|e| format!("Failed to canonicalize '{}': {e}", path.display()))?;
     Ok(strip_win_extended_prefix(&canon))
 }
 
@@ -43,7 +43,7 @@ pub fn validate_child_file(root_dir: &Path, target: &Path) -> Result<PathBuf, St
             canon_root.display()
         ));
     }
-    let meta = fs::symlink_metadata(&canon_target).map_err(|e| format!("Cannot stat target: {}", e))?;
+    let meta = fs::symlink_metadata(&canon_target).map_err(|e| format!("Cannot stat target: {e}"))?;
     if meta.file_type().is_symlink() || !meta.is_file() {
         return Err("Target must be a regular non-symlink file".to_string());
     }

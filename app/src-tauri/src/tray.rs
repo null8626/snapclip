@@ -23,7 +23,7 @@ pub fn ensure(app: &AppHandle, settings: &AppSettings) {
         return;
     }
     if let Err(e) = build(app, settings) {
-        eprintln!("[snapclip] tray icon failed: {}", e);
+        eprintln!("[snapclip] tray icon failed: {e}");
     }
 }
 

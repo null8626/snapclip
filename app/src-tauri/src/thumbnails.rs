@@ -38,7 +38,7 @@ fn thumb_cache() -> &'static Mutex<ThumbCache> {
 
 pub fn evict_thumbnail_cache(id: &str) {
     if let Ok(mut c) = thumb_cache().lock() {
-        let prefix = format!("{}|", id);
+        let prefix = format!("{id}|");
         c.retain(|k, _| !k.starts_with(&prefix));
     }
 }
@@ -61,7 +61,7 @@ fn b64_encode(bytes: &[u8]) -> String {
 fn png_data_url(img: &image::RgbImage) -> Result<String, String> {
     let mut out = Cursor::new(Vec::<u8>::new());
     img.write_to(&mut out, image::ImageFormat::Png)
-        .map_err(|e| format!("Failed to encode picture: {}", e))?;
+        .map_err(|e| format!("Failed to encode picture: {e}"))?;
     Ok(format!("data:image/png;base64,{}", b64_encode(&out.into_inner())))
 }
 
@@ -87,13 +87,13 @@ pub fn load_history_capture(captures_dir: &Path, id: &str) -> Result<HistoryCapt
             created_at: item.created_at,
         });
     }
-    let bytes = fs::read(&valid).map_err(|e| format!("Failed to read capture: {}", e))?;
+    let bytes = fs::read(&valid).map_err(|e| format!("Failed to read capture: {e}"))?;
     let mime = sniff_mime(&bytes).ok_or_else(|| "Capture file is not a valid PNG or GIF".to_string())?;
     let (w, h) = image::ImageReader::new(Cursor::new(&bytes))
         .with_guessed_format()
-        .map_err(|e| format!("Failed to read capture header: {}", e))?
+        .map_err(|e| format!("Failed to read capture header: {e}"))?
         .into_dimensions()
-        .map_err(|e| format!("Failed to read capture dimensions: {}", e))?;
+        .map_err(|e| format!("Failed to read capture dimensions: {e}"))?;
     let kind = if mime == "image/gif" { CaptureKind::Gif } else { CaptureKind::Png };
     Ok(HistoryCapturePayload {
         id: item.id,
@@ -104,7 +104,7 @@ pub fn load_history_capture(captures_dir: &Path, id: &str) -> Result<HistoryCapt
         width: w,
         height: h,
         byte_size: bytes.len() as u64,
-        data_url: format!("data:{};base64,{}", mime, b64_encode(&bytes)),
+        data_url: format!("data:{mime};base64,{}", b64_encode(&bytes)),
         created_at: item.created_at,
     })
 }
@@ -112,14 +112,14 @@ pub fn load_history_capture(captures_dir: &Path, id: &str) -> Result<HistoryCapt
 pub fn load_history_thumbnail(captures_dir: &Path, id: &str, max_px: Option<u32>) -> Result<String, String> {
     let max_px = max_px.unwrap_or(THUMB_DEFAULT_PX).clamp(THUMB_MIN_PX, THUMB_MAX_PX);
     let (item, valid) = resolve_history_file(captures_dir, id)?;
-    let meta = fs::metadata(&valid).map_err(|e| format!("Cannot stat capture: {}", e))?;
+    let meta = fs::metadata(&valid).map_err(|e| format!("Cannot stat capture: {e}"))?;
     let mtime = meta
         .modified()
         .ok()
         .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
         .map(|d| d.as_secs())
         .unwrap_or(0);
-    let key = format!("{}|{}", id, max_px);
+    let key = format!("{id}|{max_px}");
     if let Ok(c) = thumb_cache().lock() {
         if let Some((sz, mt, url)) = c.get(&key) {
             if *sz == meta.len() && *mt == mtime {
@@ -130,18 +130,18 @@ pub fn load_history_thumbnail(captures_dir: &Path, id: &str, max_px: Option<u32>
     let img = if matches!(item.kind, CaptureKind::Mp4) {
         image::DynamicImage::from(crate::video::look_at(&valid)?.first_picture)
     } else {
-        let bytes = fs::read(&valid).map_err(|e| format!("Failed to read capture: {}", e))?;
+        let bytes = fs::read(&valid).map_err(|e| format!("Failed to read capture: {e}"))?;
         if sniff_mime(&bytes).is_none() {
             return Err("Capture file is not a valid PNG or GIF".to_string());
         }
-        image::load_from_memory(&bytes).map_err(|e| format!("Failed to decode capture: {}", e))?
+        image::load_from_memory(&bytes).map_err(|e| format!("Failed to decode capture: {e}"))?
     };
     let thumb =
         if img.width() > max_px || img.height() > max_px { img.thumbnail(max_px, max_px) } else { img };
     let mut out = Cursor::new(Vec::<u8>::new());
     thumb
         .write_to(&mut out, image::ImageFormat::Png)
-        .map_err(|e| format!("Failed to encode thumbnail: {}", e))?;
+        .map_err(|e| format!("Failed to encode thumbnail: {e}"))?;
     let url = format!("data:image/png;base64,{}", b64_encode(&out.into_inner()));
     if let Ok(mut c) = thumb_cache().lock() {
         if c.len() >= THUMB_CACHE_MAX_ENTRIES {
@@ -226,8 +226,7 @@ mod tests {
             let ceiling = req.unwrap_or(THUMB_DEFAULT_PX).clamp(THUMB_MIN_PX, THUMB_MAX_PX);
             assert!(
                 t.width() <= ceiling && t.height() <= ceiling,
-                "req={:?} got {}x{}",
-                req,
+                "req={req:?} got {}x{}",
                 t.width(),
                 t.height()
             );
@@ -246,8 +245,8 @@ mod tests {
     fn invalid_ids_and_traversal_are_rejected() {
         let dir = tempdir().unwrap();
         for bad in ["", "../x", "..", "a/b", "a\\b", "C:\\x"] {
-            assert!(load_history_capture(dir.path(), bad).is_err(), "id {:?}", bad);
-            assert!(load_history_thumbnail(dir.path(), bad, None).is_err(), "id {:?}", bad);
+            assert!(load_history_capture(dir.path(), bad).is_err(), "id {bad:?}");
+            assert!(load_history_thumbnail(dir.path(), bad, None).is_err(), "id {bad:?}");
         }
         assert!(load_history_capture(dir.path(), "does-not-exist").is_err());
     }
@@ -301,7 +300,7 @@ mod tests {
         assert!(load_history_thumbnail(dir.path(), &item.id, None).is_ok());
         fs::remove_file(&item.path).unwrap();
         let err = load_history_capture(dir.path(), &item.id).unwrap_err();
-        assert!(err.contains("missing"), "{}", err);
+        assert!(err.contains("missing"), "{err}");
         assert!(load_history_thumbnail(dir.path(), &item.id, None).is_err());
 
         let item2 =

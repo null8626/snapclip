@@ -114,7 +114,7 @@ impl Clip {
         if changed.is_empty() {
             return Ok(());
         }
-        let pack = |e: std::io::Error| format!("Could not store the recording: {}", e);
+        let pack = |e: std::io::Error| format!("Could not store the recording: {e}");
         let mut out = DeflateEncoder::new(Vec::new(), Compression::fast());
         out.write_all(&(changed.len() as u32).to_le_bytes()).map_err(pack)?;
         for &t in &changed {
@@ -133,7 +133,7 @@ impl Clip {
     }
 
     fn apply(&self, frame: &ClipFrame, picture: &mut [u8]) -> Result<(), String> {
-        let broken = |e: std::io::Error| format!("Could not read the recording: {}", e);
+        let broken = |e: std::io::Error| format!("Could not read the recording: {e}");
         let mut data = Vec::new();
         DeflateDecoder::new(&frame.changes[..]).read_to_end(&mut data).map_err(broken)?;
         let number = |i: usize| u32::from_le_bytes([data[i], data[i + 1], data[i + 2], data[i + 3]]) as usize;
@@ -232,7 +232,7 @@ fn encode_once(
 ) -> Result<Attempt, String> {
     let size = |v: u32| ((v as f64 * q.scale).round() as u32).clamp(1, u16::MAX as u32);
     let (w, h) = (size(clip.width), size(clip.height));
-    let fail = |e: gif::EncodingError| format!("Could not make the GIF: {}", e);
+    let fail = |e: gif::EncodingError| format!("Could not make the GIF: {e}");
     let mut encoder = Encoder::new(Vec::new(), w as u16, h as u16, &[]).map_err(fail)?;
     encoder.set_repeat(Repeat::Infinite).map_err(fail)?;
 
@@ -294,7 +294,7 @@ fn encode_once(
         previous.delay = hundredths(since, clip.end_ms);
         encoder.write_frame(&previous).map_err(fail)?;
     }
-    let bytes = encoder.into_inner().map_err(|e| format!("Could not finish the GIF: {}", e))?;
+    let bytes = encoder.into_inner().map_err(|e| format!("Could not finish the GIF: {e}"))?;
     if let Some(max) = max_bytes.filter(|max| bytes.len() > *max) {
         return Ok(Attempt::TooBig(bytes.len() as f64 / max as f64));
     }
@@ -480,7 +480,7 @@ mod tests {
         for (i, (_, picture)) in frames.iter().enumerate() {
             let want = desktop(200, 120, 10 + i as u32 * 25);
             let got: Vec<u8> = picture.pixels().flat_map(|p| [p[0], p[1], p[2]]).collect();
-            assert!(got == want, "picture {}", i);
+            assert!(got == want, "picture {i}");
         }
         let shown: Vec<u32> = frames.iter().map(|f| f.0).collect();
         assert_eq!(shown, [70, 60, 70, 700, 600]);
@@ -511,7 +511,7 @@ mod tests {
         assert!(gif.bytes.len() > 250_000, "far smaller than needed: {}", gif.bytes.len());
         let frames = play(&gif.bytes);
         let length: u32 = frames.iter().map(|f| f.0).sum();
-        assert!(length.abs_diff(4000) <= 20, "{}", length);
+        assert!(length.abs_diff(4000) <= 20, "{length}");
     }
 
     #[test]
@@ -530,7 +530,7 @@ mod tests {
             .map(|(p, w)| (0..3).map(|c| p[c].abs_diff(w[c]) as u64).sum::<u64>())
             .sum();
         let average = off as f64 / want.len() as f64;
-        assert!(average < 14.0, "{}", average);
+        assert!(average < 14.0, "{average}");
     }
 
     #[test]

@@ -101,7 +101,7 @@ fn force_show_noactivate(win: &tauri::WebviewWindow) {
 
 pub fn log_toast_result(context: &str, result: Result<(), String>) {
     if let Err(e) = result {
-        eprintln!("[snapclip] {}: {}", context, e);
+        eprintln!("[snapclip] {context}: {e}");
     }
 }
 
@@ -121,7 +121,7 @@ pub fn is_toast_family_label(label: &str, prefix: &str) -> bool {
 
 pub fn next_toast_label(prefix: &str) -> String {
     let seq = TOAST_SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
-    format!("{}-{}", prefix, seq)
+    format!("{prefix}-{seq}")
 }
 
 fn destroy_toast_family(app: &AppHandle, prefix: &str) -> usize {
@@ -161,14 +161,14 @@ pub fn show_capture_toast_window(app: &AppHandle, payload: ToastCapturePayload) 
         .shadow(true)
         .visible(true)
         .build()
-        .map_err(|e| format!("Failed to create {} window: {}", label, e))?;
+        .map_err(|e| format!("Failed to create {label} window: {e}"))?;
 
     let _ = win.set_skip_taskbar(true);
     let _ = win.set_always_on_top(true);
     let _ = win.show();
     force_show_noactivate(&win);
     if let Err(e) = app.emit_to(label.as_str(), "toast-capture-ready", &payload) {
-        eprintln!("[snapclip] {} payload emit failed: {}", label, e);
+        eprintln!("[snapclip] {label} payload emit failed: {e}");
     }
     Ok(())
 }
@@ -204,14 +204,14 @@ pub fn show_micro_toast_window(app: &AppHandle, payload: MicroToastPayload) -> R
         .shadow(true)
         .visible(true)
         .build()
-        .map_err(|e| format!("Failed to create {} window: {}", label, e))?;
+        .map_err(|e| format!("Failed to create {label} window: {e}"))?;
 
     let _ = win.set_skip_taskbar(true);
     let _ = win.set_always_on_top(true);
     let _ = win.show();
     force_show_noactivate(&win);
     if let Err(e) = app.emit_to(label.as_str(), "micro-toast-ready", &payload) {
-        eprintln!("[snapclip] {} payload emit failed: {}", label, e);
+        eprintln!("[snapclip] {label} payload emit failed: {e}");
     }
     Ok(())
 }
@@ -248,7 +248,7 @@ pub fn show_record_bar(app: &AppHandle, area: &crate::capture::CaptureRect) -> R
     .visible(false)
     .content_protected(true)
     .build()
-    .map_err(|e| format!("The recording bar could not open: {}", e))?;
+    .map_err(|e| format!("The recording bar could not open: {e}"))?;
     let _ = win.set_position(tauri::PhysicalPosition::new(middle.0, middle.1));
     let scale = win.scale_factor().unwrap_or(1.0);
     let px = |v: f64| (v * scale).round() as i32;

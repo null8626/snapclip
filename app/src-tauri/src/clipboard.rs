@@ -85,13 +85,13 @@ unsafe fn set_clipboard_bytes(format: u32, bytes: &[u8], label: &str) -> Result<
 
     let hmem = GlobalAlloc(GMEM_MOVEABLE, bytes.len());
     if hmem.is_null() {
-        return Err(format!("Win32 GlobalAlloc({}) failed (err={})", label, GetLastError()));
+        return Err(format!("Win32 GlobalAlloc({label}) failed (err={})", GetLastError()));
     }
     let ptr = GlobalLock(hmem) as *mut u8;
     if ptr.is_null() {
         let err = GetLastError();
         GlobalFree(hmem);
-        return Err(format!("Win32 GlobalLock({}) failed (err={})", label, err));
+        return Err(format!("Win32 GlobalLock({label}) failed (err={err})"));
     }
     std::ptr::copy_nonoverlapping(bytes.as_ptr(), ptr, bytes.len());
     GlobalUnlock(hmem);
@@ -100,7 +100,7 @@ unsafe fn set_clipboard_bytes(format: u32, bytes: &[u8], label: &str) -> Result<
     if res.is_null() {
         let err = GetLastError();
         GlobalFree(hmem);
-        return Err(format!("Win32 SetClipboardData({}) failed (err={})", label, err));
+        return Err(format!("Win32 SetClipboardData({label}) failed (err={err})"));
     }
     Ok(())
 }
@@ -132,7 +132,7 @@ pub fn copy_rgba_and_png_to_clipboard(img: &RgbaImage, png_bytes: Option<&[u8]>)
         if EmptyClipboard() == 0 {
             let err = GetLastError();
             CloseClipboard();
-            return Err(format!("Win32 EmptyClipboard failed (err={})", err));
+            return Err(format!("Win32 EmptyClipboard failed (err={err})"));
         }
 
         let png_fmt_name: [u16; 4] = [b'P' as u16, b'N' as u16, b'G' as u16, 0];
@@ -187,7 +187,7 @@ pub fn copy_file_to_clipboard(path: &Path) -> Result<(), String> {
         if EmptyClipboard() == 0 {
             let err = GetLastError();
             CloseClipboard();
-            return Err(format!("Win32 EmptyClipboard failed (err={})", err));
+            return Err(format!("Win32 EmptyClipboard failed (err={err})"));
         }
         let res = set_clipboard_bytes(CF_HDROP, &buf, "CF_HDROP");
         CloseClipboard();
@@ -231,7 +231,7 @@ pub fn copy_text_to_clipboard(text: &str) -> Result<(), String> {
         if EmptyClipboard() == 0 {
             let err = GetLastError();
             CloseClipboard();
-            return Err(format!("Win32 EmptyClipboard failed (err={})", err));
+            return Err(format!("Win32 EmptyClipboard failed (err={err})"));
         }
         let res = set_clipboard_bytes(CF_UNICODETEXT, &bytes, "CF_UNICODETEXT");
         CloseClipboard();

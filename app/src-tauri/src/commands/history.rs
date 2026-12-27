@@ -26,7 +26,7 @@ pub async fn load_history_capture(
     let dir = state.captures_dir()?;
     tauri::async_runtime::spawn_blocking(move || thumbnails::load_history_capture(Path::new(&dir), &id))
         .await
-        .map_err(|e| format!("History load task failed: {}", e))?
+        .map_err(|e| format!("History load task failed: {e}"))?
 }
 
 #[tauri::command]
@@ -40,7 +40,7 @@ pub async fn load_history_thumbnail(
         thumbnails::load_history_thumbnail(Path::new(&dir), &id, max_px)
     })
     .await
-    .map_err(|e| format!("Thumbnail task failed: {}", e))?
+    .map_err(|e| format!("Thumbnail task failed: {e}"))?
 }
 
 #[tauri::command]
@@ -60,7 +60,7 @@ pub fn reveal_in_explorer(state: State<'_, SnapClipState>, path: String) -> Resu
         std::process::Command::new("explorer.exe")
             .raw_arg(format!("/select,\"{}\"", valid.display()))
             .spawn()
-            .map_err(|e| format!("Failed to open Explorer: {}", e))?;
+            .map_err(|e| format!("Failed to open Explorer: {e}"))?;
     }
     #[cfg(not(windows))]
     {

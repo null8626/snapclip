@@ -9,7 +9,7 @@ use tauri::{AppHandle, Manager, State};
 #[tauri::command]
 pub fn set_always_on_top(app: AppHandle, pinned: bool) -> Result<bool, String> {
     if let Some(win) = app.get_webview_window("main") {
-        win.set_always_on_top(pinned).map_err(|e| format!("Failed to toggle pin: {}", e))?;
+        win.set_always_on_top(pinned).map_err(|e| format!("Failed to toggle pin: {e}"))?;
     }
     Ok(pinned)
 }
@@ -53,12 +53,12 @@ pub async fn create_pin_window(
 ) -> Result<String, String> {
     let id = req.id.unwrap_or_else(|| {
         let ts = chrono::Local::now().timestamp_millis();
-        format!("p-{}", ts)
+        format!("p-{ts}")
     });
     let unique_id = {
         let guard = state.pinned_items.lock().map_err(|_| "Pinned items lock poisoned".to_string())?;
         if guard.contains_key(&id) {
-            format!("{}-{}", id, guard.len() + 1)
+            format!("{id}-{}", guard.len() + 1)
         } else {
             id
         }
@@ -81,8 +81,8 @@ pub async fn create_pin_window(
     });
     tauri::async_runtime::spawn_blocking(move || rx.recv())
         .await
-        .map_err(|e| format!("Pin window task failed: {}", e))?
-        .map_err(|e| format!("Pin window task dropped: {}", e))??;
+        .map_err(|e| format!("Pin window task failed: {e}"))?
+        .map_err(|e| format!("Pin window task dropped: {e}"))??;
     Ok(unique_id)
 }
 
@@ -100,7 +100,7 @@ pub fn close_pin_window(app: AppHandle, state: State<'_, SnapClipState>, id: Str
     if let Ok(mut guard) = state.pinned_items.lock() {
         guard.remove(&id);
     }
-    let label = format!("pin-{}", id);
+    let label = format!("pin-{id}");
     window_thread::run(move || {
         window_thread::pause(15);
         if let Some(win) = app.get_webview_window(&label) {

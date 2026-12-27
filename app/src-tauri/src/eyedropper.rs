@@ -12,11 +12,11 @@ pub struct SampledColor {
 }
 
 pub fn format_hex(r: u8, g: u8, b: u8) -> String {
-    format!("#{:02X}{:02X}{:02X}", r, g, b)
+    format!("#{r:02X}{g:02X}{b:02X}")
 }
 
 pub fn format_rgb(r: u8, g: u8, b: u8) -> String {
-    format!("rgb({}, {}, {})", r, g, b)
+    format!("rgb({r}, {g}, {b})")
 }
 
 pub fn format_hsl(r: u8, g: u8, b: u8) -> String {

@@ -35,7 +35,7 @@ pub(super) fn persist_settings(
         hotkeys::parse_all(&next.hotkeys)?;
     }
     let dir_path = PathBuf::from(&next.captures_dir);
-    fs::create_dir_all(&dir_path).map_err(|e| format!("Cannot create captures dir: {}", e))?;
+    fs::create_dir_all(&dir_path).map_err(|e| format!("Cannot create captures dir: {e}"))?;
     let clean_dir = canonicalize_clean(&dir_path)?;
     let _ = app.asset_protocol_scope().allow_directory(&clean_dir, true);
 
@@ -60,7 +60,7 @@ pub(super) fn persist_settings(
         != (before.start_with_windows, before.start_minimized_to_tray)
         && (next.start_with_windows || before.start_with_windows)
     {
-        let exe = std::env::current_exe().map_err(|e| format!("Cannot find SnapClip: {}", e))?;
+        let exe = std::env::current_exe().map_err(|e| format!("Cannot find SnapClip: {e}"))?;
         win_integration::set_start_with_windows(next.start_with_windows, &exe, next.start_minimized_to_tray)?;
     }
 
@@ -142,7 +142,7 @@ pub async fn pick_save_folder(app: AppHandle) -> Result<Option<String>, String> 
         let Some(folder) = dialog.blocking_pick_folder() else {
             return Ok(None);
         };
-        let picked = folder.into_path().map_err(|e| format!("Invalid folder path: {}", e))?;
+        let picked = folder.into_path().map_err(|e| format!("Invalid folder path: {e}"))?;
         let mut next = current_settings(&app)?;
         next.captures_dir = picked.to_string_lossy().to_string();
         let state = app.state::<SnapClipState>();

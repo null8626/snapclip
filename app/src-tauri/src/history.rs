@@ -73,14 +73,14 @@ fn sanitize_mode_slug(mode: &str) -> String {
 }
 
 pub fn new_recording_file(captures_dir: &Path) -> Result<PathBuf, String> {
-    fs::create_dir_all(captures_dir).map_err(|e| format!("Failed to create captures dir: {}", e))?;
+    fs::create_dir_all(captures_dir).map_err(|e| format!("Failed to create captures dir: {e}"))?;
     let dir = canonicalize_clean(captures_dir)?;
     for entry in fs::read_dir(&dir).into_iter().flatten().flatten() {
         if entry.file_name().to_string_lossy().starts_with(RECORDING_PREFIX) {
             let _ = fs::remove_file(entry.path());
         }
     }
-    Ok(dir.join(format!("{}{}.mp4", RECORDING_PREFIX, Local::now().timestamp_millis())))
+    Ok(dir.join(format!("{RECORDING_PREFIX}{}.mp4", Local::now().timestamp_millis())))
 }
 
 pub fn save_capture_to_history(
@@ -119,24 +119,24 @@ fn add_to_history(
     retention_cap: Option<usize>,
     put: impl FnOnce(&Path) -> std::io::Result<()>,
 ) -> Result<HistoryItem, String> {
-    fs::create_dir_all(captures_dir).map_err(|e| format!("Failed to create captures dir: {}", e))?;
+    fs::create_dir_all(captures_dir).map_err(|e| format!("Failed to create captures dir: {e}"))?;
     let clean_dir = canonicalize_clean(captures_dir)?;
     let now = Local::now();
     let ext = kind.extension();
     let slug = sanitize_mode_slug(mode);
     let base_stamp = now.format("%Y-%m-%d_%H-%M-%S").to_string();
 
-    let mut filename = format!("{}_{}.{}", base_stamp, slug, ext);
+    let mut filename = format!("{base_stamp}_{slug}.{ext}");
     let mut target = clean_dir.join(&filename);
     let mut suffix = 1u32;
     while target.exists() {
-        filename = format!("{}_{}_{}.{}", base_stamp, slug, suffix, ext);
+        filename = format!("{base_stamp}_{slug}_{suffix}.{ext}");
         target = clean_dir.join(&filename);
         suffix += 1;
     }
 
     reject_symlink(&target)?;
-    put(&target).map_err(|e| format!("Failed to write capture: {}", e))?;
+    put(&target).map_err(|e| format!("Failed to write capture: {e}"))?;
     let byte_size = fs::metadata(&target).map(|m| m.len()).unwrap_or(0);
 
     let item = HistoryItem {
@@ -185,7 +185,7 @@ pub fn delete_history_item(captures_dir: &Path, id: &str) -> Result<bool, String
     let target = PathBuf::from(&removed.path);
     if target.exists() {
         let valid = validate_child_file(&clean_dir, &target)?;
-        fs::remove_file(valid).map_err(|e| format!("Failed to delete capture file: {}", e))?;
+        fs::remove_file(valid).map_err(|e| format!("Failed to delete capture file: {e}"))?;
     }
     write_json_atomic(&clean_dir.join(INDEX_FILENAME), &idx)?;
     Ok(true)
@@ -217,7 +217,7 @@ pub fn resolve_history_file(captures_dir: &Path, id: &str) -> Result<(HistoryIte
         .items
         .into_iter()
         .find(|it| it.id == id)
-        .ok_or_else(|| format!("Capture '{}' is no longer in history", id))?;
+        .ok_or_else(|| format!("Capture '{id}' is no longer in history"))?;
     let stored = PathBuf::from(&item.path);
     let candidate = if stored.exists() {
         stored
@@ -232,12 +232,12 @@ pub fn resolve_history_file(captures_dir: &Path, id: &str) -> Result<(HistoryIte
         return Err(format!("Capture file '{}' is missing on disk", item.filename));
     }
     let valid = validate_child_file(&clean_dir, &candidate)
-        .map_err(|e| format!("Capture file '{}' failed safety check: {}", item.filename, e))?;
+        .map_err(|e| format!("Capture file '{}' failed safety check: {e}", item.filename))?;
     let ext = valid.extension().and_then(|e| e.to_str()).map(|e| e.to_ascii_lowercase()).unwrap_or_default();
     if ext != item.kind.extension() {
         return Err("History item has the wrong file type".to_string());
     }
-    let meta = fs::metadata(&valid).map_err(|e| format!("Cannot stat capture: {}", e))?;
+    let meta = fs::metadata(&valid).map_err(|e| format!("Cannot stat capture: {e}"))?;
     if !matches!(item.kind, CaptureKind::Mp4) && meta.len() > MAX_HISTORY_FILE_BYTES {
         return Err("Capture file is too large to open".to_string());
     }
@@ -287,7 +287,7 @@ mod tests {
             for i in 0..12u32 {
                 let path = dir.path();
                 s.spawn(move || {
-                    let mode = format!("t{}", i);
+                    let mode = format!("t{i}");
                     save_capture_to_history(path, &mode, CaptureKind::Png, 1, 1, b"x", None).unwrap();
                 });
             }

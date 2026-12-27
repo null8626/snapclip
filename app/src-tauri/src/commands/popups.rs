@@ -68,12 +68,12 @@ pub async fn open_capture_in_editor(
                 .items
                 .into_iter()
                 .find(|it| it.id == capture_id)
-                .ok_or_else(|| format!("Capture '{}' not found", capture_id))?;
+                .ok_or_else(|| format!("Capture '{capture_id}' not found"))?;
             let valid = validate_child_file(Path::new(&dir), Path::new(&item.path))?;
             let preview_data_url = if matches!(item.kind, CaptureKind::Mp4) {
                 video_poster(&valid)?
             } else {
-                let bytes = fs::read(&valid).map_err(|e| format!("Failed to read capture: {}", e))?;
+                let bytes = fs::read(&valid).map_err(|e| format!("Failed to read capture: {e}"))?;
                 format!("data:image/{};base64,{}", item.kind.extension(), B64.encode(&bytes))
             };
             ToastCapturePayload {
@@ -113,7 +113,7 @@ fn save_from_popup(app: &AppHandle, capture_id: &str) -> Result<Option<String>, 
         .items
         .into_iter()
         .find(|it| it.id == capture_id)
-        .ok_or_else(|| format!("Capture '{}' not found", capture_id))?;
+        .ok_or_else(|| format!("Capture '{capture_id}' not found"))?;
     let valid_src = validate_child_file(Path::new(&dir), Path::new(&item.path))?;
 
     let ext = item.kind.extension();
@@ -126,7 +126,7 @@ fn save_from_popup(app: &AppHandle, capture_id: &str) -> Result<Option<String>, 
     else {
         return Ok(None);
     };
-    let dest_path = dest.into_path().map_err(|e| format!("Invalid save path: {}", e))?;
+    let dest_path = dest.into_path().map_err(|e| format!("Invalid save path: {e}"))?;
     let valid_dest = validate_export_path(&dest_path)?;
     if canonicalize_clean(&valid_dest).is_ok_and(|same| same == valid_src) {
         return Ok(Some(valid_dest.to_string_lossy().to_string()));

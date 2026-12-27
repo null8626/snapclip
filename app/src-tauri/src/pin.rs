@@ -47,7 +47,7 @@ pub fn spawn_pinned_window(app: &AppHandle, payload: &PinnedCapturePayload) -> R
         .shadow(true)
         .visible(true)
         .build()
-        .map_err(|e| format!("Failed to create pinned window '{}': {}", label, e))?;
+        .map_err(|e| format!("Failed to create pinned window '{label}': {e}"))?;
 
     let _ = win.set_skip_taskbar(true);
     let _ = win.set_always_on_top(true);

@@ -13,9 +13,9 @@ pub struct SnippingToolStatus {
 
 pub fn format_startup_command(exe_path: &str, minimized_to_tray: bool) -> String {
     if minimized_to_tray {
-        format!("\"{}\" --tray", exe_path)
+        format!("\"{exe_path}\" --tray")
     } else {
-        format!("\"{}\"", exe_path)
+        format!("\"{exe_path}\"")
     }
 }
 
@@ -106,7 +106,7 @@ mod win_impl {
             Some(dir) => format!("_{}", dir.to_string_lossy().replace(['\\', '/', ':'], "-")),
             None => String::new(),
         };
-        to_wide(&format!("Local\\SnapClip_SingleInstance_{}{}", kind, suffix))
+        to_wide(&format!("Local\\SnapClip_SingleInstance_{kind}{suffix}"))
     }
 
     pub fn listen_for_quit(on_quit: impl FnOnce() + Send + 'static) {
@@ -114,7 +114,7 @@ mod win_impl {
             Some(dir) => format!("-{}", dir.to_string_lossy().replace(['\\', '/', ':'], "-")),
             None => String::new(),
         };
-        let name = to_wide(&format!("Local\\StudioApps-Quit-snapclip{}", suffix));
+        let name = to_wide(&format!("Local\\StudioApps-Quit-snapclip{suffix}"));
         std::thread::spawn(move || unsafe {
             let event = CreateEventW(std::ptr::null(), 0, 0, name.as_ptr());
             if !event.is_null() && WaitForSingleObject(event, INFINITE) == 0 {
@@ -269,7 +269,7 @@ mod win_impl {
             let mut hkey: HKEY = std::ptr::null_mut();
             let status = RegOpenKeyExW(HKEY_CURRENT_USER, subkey.as_ptr(), 0, KEY_SET_VALUE, &mut hkey);
             if status != 0 {
-                return Err(format!("Failed to open HKCU Run key (code {})", status));
+                return Err(format!("Failed to open HKCU Run key (code {status})"));
             }
             let res = if enabled {
                 let cmd = format_startup_command(&exe_path.display().to_string(), minimized_to_tray);
@@ -286,7 +286,7 @@ mod win_impl {
                 if s == 0 {
                     Ok(true)
                 } else {
-                    Err(format!("Failed to write startup Run entry (code {})", s))
+                    Err(format!("Failed to write startup Run entry (code {s})"))
                 }
             } else {
                 let _ = RegDeleteValueW(hkey, value_name.as_ptr());

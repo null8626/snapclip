@@ -25,17 +25,17 @@ fn put_atomic(path: &Path, put: impl FnOnce(&Path) -> std::io::Result<()>) -> Re
     let tmp_path = path.with_file_name(tmp_name);
     put(&tmp_path).and_then(|_| fs::rename(&tmp_path, path)).map_err(|e| {
         let _ = fs::remove_file(&tmp_path);
-        format!("Could not save '{}': {}", path.display(), e)
+        format!("Could not save '{}': {e}", path.display())
     })
 }
 
 pub fn write_json_atomic<T: Serialize>(path: &Path, value: &T) -> Result<(), String> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)
-            .map_err(|e| format!("Failed to create directory '{}': {}", parent.display(), e))?;
+            .map_err(|e| format!("Failed to create directory '{}': {e}", parent.display()))?;
     }
     let payload =
-        serde_json::to_vec_pretty(value).map_err(|e| format!("JSON serialization failed: {}", e))?;
+        serde_json::to_vec_pretty(value).map_err(|e| format!("JSON serialization failed: {e}"))?;
     write_file_atomic(path, &payload)
 }
 

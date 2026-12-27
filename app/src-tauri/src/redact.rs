@@ -206,13 +206,13 @@ fn apply_destructive_blur(img: &mut RgbaImage, x0: u32, y0: u32, x1: u32, y1: u3
 
 pub fn encode_rgba_to_png(img: &RgbaImage) -> Result<Vec<u8>, String> {
     let mut out = Cursor::new(Vec::new());
-    img.write_to(&mut out, ImageFormat::Png).map_err(|e| format!("PNG encoding failed: {}", e))?;
+    img.write_to(&mut out, ImageFormat::Png).map_err(|e| format!("PNG encoding failed: {e}"))?;
     Ok(out.into_inner())
 }
 
 pub fn decode_png_to_rgba(png_bytes: &[u8]) -> Result<RgbaImage, String> {
     let dyn_img = image::load_from_memory_with_format(png_bytes, ImageFormat::Png)
-        .map_err(|e| format!("PNG decoding failed: {}", e))?;
+        .map_err(|e| format!("PNG decoding failed: {e}"))?;
     Ok(dyn_img.to_rgba8())
 }
 
@@ -257,7 +257,7 @@ mod tests {
         for y in 8..40 {
             for x in 8..40 {
                 let p = redacted.get_pixel(x, y).0[0];
-                assert!((110..=150).contains(&p), "expected averaged pixel, got {}", p);
+                assert!((110..=150).contains(&p), "expected averaged pixel, got {p}");
                 if redacted.get_pixel(x, y) != original.get_pixel(x, y) {
                     inside_diffs += 1;
                 }
@@ -293,8 +293,7 @@ mod tests {
         let center = redacted.get_pixel(30, 30).0[0];
         assert!(
             (100..=160).contains(&center),
-            "blur should smooth checkerboard near mid-gray, got {}",
-            center
+            "blur should smooth checkerboard near mid-gray, got {center}"
         );
         assert_ne!(redacted.get_pixel(30, 30), original.get_pixel(30, 30));
     }
@@ -343,11 +342,7 @@ mod tests {
         let interior_contrast = max_lum.saturating_sub(min_lum);
         assert!(
             interior_contrast < 30,
-            "14px high-contrast bars must be obliterated in interior at default strength ({}); got contrast {} (min={}, max={})",
-            BLUR_DEFAULT_STRENGTH,
-            interior_contrast,
-            min_lum,
-            max_lum
+            "14px high-contrast bars must be obliterated in interior at default strength ({BLUR_DEFAULT_STRENGTH}); got contrast {interior_contrast} (min={min_lum}, max={max_lum})"
         );
 
         let mut max_local_bar_diff = 0u8;
@@ -360,8 +355,7 @@ mod tests {
         }
         assert!(
             max_local_bar_diff < 18,
-            "local 14px bar contrast must be obliterated across entire rect (originally 255), got {}",
-            max_local_bar_diff
+            "local 14px bar contrast must be obliterated across entire rect (originally 255), got {max_local_bar_diff}"
         );
 
         for y in ry..(ry + rh) {
@@ -377,9 +371,7 @@ mod tests {
                     assert_eq!(
                         redacted.get_pixel(x, y),
                         original.get_pixel(x, y),
-                        "pixel outside redaction rect ({}, {}) was modified",
-                        x,
-                        y
+                        "pixel outside redaction rect ({x}, {y}) was modified"
                     );
                 }
             }
