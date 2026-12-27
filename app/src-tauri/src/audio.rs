@@ -13,7 +13,7 @@ struct Track {
 }
 
 impl Track {
-    fn end(&self) -> u64 {
+    const fn end(&self) -> u64 {
         self.start + self.samples.len() as u64
     }
 

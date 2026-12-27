@@ -78,19 +78,19 @@ pub struct Clip {
 }
 
 impl Clip {
-    pub fn new(width: u32, height: u32) -> Self {
+    pub const fn new(width: u32, height: u32) -> Self {
         Self { width, height, end_ms: 0, frames: Vec::new(), last: Vec::new(), stored: 0 }
     }
 
-    pub fn stored_bytes(&self) -> usize {
+    pub const fn stored_bytes(&self) -> usize {
         self.stored
     }
 
-    pub fn is_empty(&self) -> bool {
+    pub const fn is_empty(&self) -> bool {
         self.frames.is_empty()
     }
 
-    fn tiles(&self) -> (usize, usize) {
+    const fn tiles(&self) -> (usize, usize) {
         ((self.width as usize).div_ceil(TILE), (self.height as usize).div_ceil(TILE))
     }
 

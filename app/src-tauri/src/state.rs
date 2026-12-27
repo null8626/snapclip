@@ -19,7 +19,7 @@ pub struct PendingMainIntent {
 }
 
 impl PendingMainIntent {
-    pub fn capture(payload: ToastCapturePayload) -> Self {
+    pub const fn capture(payload: ToastCapturePayload) -> Self {
         Self { open_capture: Some(payload), open_view: None }
     }
 

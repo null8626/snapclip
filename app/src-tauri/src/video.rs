@@ -54,7 +54,7 @@ impl Drop for MediaFoundation {
     }
 }
 
-fn pair(high: u32, low: u32) -> u64 {
+const fn pair(high: u32, low: u32) -> u64 {
     (high as u64) << 32 | low as u64
 }
 
@@ -244,7 +244,7 @@ impl VideoReader {
         Ok(Self { reader, layout, duration_ms, _mf: mf })
     }
 
-    pub fn size(&self) -> (u32, u32) {
+    pub const fn size(&self) -> (u32, u32) {
         (self.layout.width as u32, self.layout.height as u32)
     }
 

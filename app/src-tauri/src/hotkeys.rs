@@ -60,7 +60,7 @@ impl Tool {
     }
 }
 
-fn works_without_modifier(key: Code) -> bool {
+const fn works_without_modifier(key: Code) -> bool {
     use Code::*;
     matches!(
         key,

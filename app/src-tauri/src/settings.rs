@@ -116,19 +116,19 @@ fn default_eyedropper_hotkey() -> String {
     "Ctrl+Shift+C".to_string()
 }
 
-fn yes() -> bool {
+const fn yes() -> bool {
     true
 }
 
-fn default_record_fps() -> u16 {
+const fn default_record_fps() -> u16 {
     60
 }
 
-fn default_blur_strength_val() -> u32 {
+const fn default_blur_strength_val() -> u32 {
     24
 }
 
-fn default_start_minimized_to_tray() -> bool {
+const fn default_start_minimized_to_tray() -> bool {
     true
 }
 

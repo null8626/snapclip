@@ -236,7 +236,7 @@ impl Grabber {
         Ok(grabber)
     }
 
-    pub fn is_live(&self) -> bool {
+    pub const fn is_live(&self) -> bool {
         self.live.is_some()
     }
 

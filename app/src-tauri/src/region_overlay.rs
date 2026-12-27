@@ -31,7 +31,7 @@ pub struct SelectedRegion {
 }
 
 #[inline]
-pub fn dim_rgb_55(channel: u8) -> u8 {
+pub const fn dim_rgb_55(channel: u8) -> u8 {
     ((channel as u16 * 55) / 100) as u8
 }
 
@@ -134,7 +134,7 @@ pub fn select_region_interactive() -> Result<Option<RgbaImage>, String> {
     }
 }
 
-fn on_screen(origin: (i32, i32), sel: SelectedRegion) -> CaptureRect {
+const fn on_screen(origin: (i32, i32), sel: SelectedRegion) -> CaptureRect {
     CaptureRect {
         x: origin.0 + sel.x as i32,
         y: origin.1 + sel.y as i32,

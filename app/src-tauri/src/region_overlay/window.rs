@@ -37,12 +37,12 @@ fn to_wide(s: &str) -> Vec<u16> {
 }
 
 #[inline]
-fn get_x_lparam(lp: LPARAM) -> i32 {
+const fn get_x_lparam(lp: LPARAM) -> i32 {
     (lp as u32 & 0xFFFF) as i16 as i32
 }
 
 #[inline]
-fn get_y_lparam(lp: LPARAM) -> i32 {
+const fn get_y_lparam(lp: LPARAM) -> i32 {
     ((lp as u32 >> 16) & 0xFFFF) as i16 as i32
 }
 

@@ -31,7 +31,7 @@ struct Clock {
 }
 
 impl Clock {
-    fn started(&self) -> bool {
+    const fn started(&self) -> bool {
         !self.pieces.is_empty()
     }
 
