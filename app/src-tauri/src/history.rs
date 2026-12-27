@@ -26,11 +26,11 @@ pub enum CaptureKind {
 }
 
 impl CaptureKind {
-    pub fn extension(&self) -> &'static str {
+    pub const fn extension(&self) -> &'static str {
         match self {
-            CaptureKind::Png => "png",
-            CaptureKind::Gif => "gif",
-            CaptureKind::Mp4 => "mp4",
+            Self::Png => "png",
+            Self::Gif => "gif",
+            Self::Mp4 => "mp4",
         }
     }
 }

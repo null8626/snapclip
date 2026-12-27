@@ -66,19 +66,19 @@ pub enum ColorFormat {
 }
 
 impl ColorFormat {
-    pub fn next(self) -> Self {
+    pub const fn next(self) -> Self {
         match self {
-            ColorFormat::Hex => ColorFormat::Rgb,
-            ColorFormat::Rgb => ColorFormat::Hsl,
-            ColorFormat::Hsl => ColorFormat::Hex,
+            Self::Hex => Self::Rgb,
+            Self::Rgb => Self::Hsl,
+            Self::Hsl => Self::Hex,
         }
     }
 
     pub fn write(self, r: u8, g: u8, b: u8) -> String {
         match self {
-            ColorFormat::Hex => format_hex(r, g, b),
-            ColorFormat::Rgb => format_rgb(r, g, b),
-            ColorFormat::Hsl => format_hsl(r, g, b),
+            Self::Hex => format_hex(r, g, b),
+            Self::Rgb => format_rgb(r, g, b),
+            Self::Hsl => format_hsl(r, g, b),
         }
     }
 }

@@ -16,46 +16,46 @@ pub enum Tool {
 }
 
 impl Tool {
-    pub const ALL: [Tool; 7] =
-        [Tool::Region, Tool::Window, Tool::Monitor, Tool::Record, Tool::Scroll, Tool::Ocr, Tool::Color];
+    pub const ALL: [Self; 7] =
+        [Self::Region, Self::Window, Self::Monitor, Self::Record, Self::Scroll, Self::Ocr, Self::Color];
 
-    pub fn id(self) -> &'static str {
+    pub const fn id(self) -> &'static str {
         match self {
-            Tool::Region => "region",
-            Tool::Window => "window",
-            Tool::Monitor => "monitor",
-            Tool::Record => "record",
-            Tool::Scroll => "scrollCapture",
-            Tool::Ocr => "ocr",
-            Tool::Color => "eyedropper",
+            Self::Region => "region",
+            Self::Window => "window",
+            Self::Monitor => "monitor",
+            Self::Record => "record",
+            Self::Scroll => "scrollCapture",
+            Self::Ocr => "ocr",
+            Self::Color => "eyedropper",
         }
     }
 
-    pub fn label(self) -> &'static str {
+    pub const fn label(self) -> &'static str {
         match self {
-            Tool::Region => "Region Snip",
-            Tool::Window => "Window Snip",
-            Tool::Monitor => "Full Screen",
-            Tool::Record => "Record Video",
-            Tool::Scroll => "Scroll Capture",
-            Tool::Ocr => "Copy Text (OCR)",
-            Tool::Color => "Pick Color",
+            Self::Region => "Region Snip",
+            Self::Window => "Window Snip",
+            Self::Monitor => "Full Screen",
+            Self::Record => "Record Video",
+            Self::Scroll => "Scroll Capture",
+            Self::Ocr => "Copy Text (OCR)",
+            Self::Color => "Pick Color",
         }
     }
 
-    pub fn from_id(id: &str) -> Option<Tool> {
-        Tool::ALL.into_iter().find(|t| t.id() == id)
+    pub fn from_id(id: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|t| t.id() == id)
     }
 
     pub fn combo(self, keys: &HotkeySettings) -> &str {
         match self {
-            Tool::Region => &keys.region,
-            Tool::Window => &keys.window,
-            Tool::Monitor => &keys.monitor,
-            Tool::Record => &keys.record,
-            Tool::Scroll => &keys.scroll_capture,
-            Tool::Ocr => &keys.ocr,
-            Tool::Color => &keys.eyedropper,
+            Self::Region => &keys.region,
+            Self::Window => &keys.window,
+            Self::Monitor => &keys.monitor,
+            Self::Record => &keys.record,
+            Self::Scroll => &keys.scroll_capture,
+            Self::Ocr => &keys.ocr,
+            Self::Color => &keys.eyedropper,
         }
     }
 }
